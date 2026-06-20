@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LoungeFinder - 고려대학교 라운지 실시간 혼잡도 공유</title>
+  <!-- Google Fonts: Outfit, Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Style Sheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- App Container -->
+  <div id="app" class="app-container">
+    
+    <!-- ================= AUTH SECTION ================= -->
+    <section id="auth-section" class="auth-section">
+      <div class="auth-card">
+        <div class="auth-header">
+          <div class="logo-mark">LF</div>
+          <h1>LoungeFinder</h1>
+          <p>고려대학교 라운지 실시간 혼잡도 공유 서비스</p>
+        </div>
+        
+        <form id="login-form" class="auth-form">
+          <div class="form-group">
+            <label for="username">아이디</label>
+            <input type="text" id="username" placeholder="아이디를 입력하세요" required autocomplete="username">
+          </div>
+          <div class="form-group">
+            <label for="password">비밀번호</label>
+            <input type="password" id="password" placeholder="비밀번호를 입력하세요" required autocomplete="current-password">
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">로그인</button>
+        </form>
+
+        <div class="auth-demo-info">
+          <p>💡 <strong>데스크톱/체험용 계정</strong></p>
+          <p>아이디: <code class="demo-code">abcd</code> | 비밀번호: <code class="demo-code">1234</code></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MAIN SECTION ================= -->
+    <section id="main-section" class="main-section hidden">
+      <!-- Navigation Bar -->
+      <header class="main-header">
+        <div class="header-left">
+          <span class="logo-text">LoungeFinder</span>
+          <span class="univ-tag">고려대학교</span>
+        </div>
+        <div class="header-right">
+          <div class="user-status">
+            <span class="user-badge"><i data-lucide="user" class="icon-sm"></i> <span id="display-username">abcd</span></span>
+            <span class="point-badge" id="header-points"><i data-lucide="award" class="icon-sm"></i> 0 PT</span>
+          </div>
+          <button id="btn-logout" class="btn btn-icon-text btn-outline-danger" title="로그아웃">
+            <i data-lucide="log-out"></i>
+            <span>로그아웃</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- App Tabs Navigation -->
+      <nav class="app-nav">
+        <button class="nav-tab active" data-tab="tab-home">
+          <i data-lucide="map-pin"></i>
+          <span>라운지 현황</span>
+        </button>
+        <button class="nav-tab" data-tab="tab-profile">
+          <i data-lucide="user-check"></i>
+          <span>마이프로필</span>
+        </button>
+      </nav>
+
+      <!-- Tab Content Area -->
+      <main class="tab-content">
+        
+        <!-- Tab 1: Home (Lounge List) -->
+        <div id="tab-home" class="tab-pane active">
+          <div class="section-title-row">
+            <h2>교내 라운지 목록</h2>
+            <div class="time-indicator" id="current-time-box">
+              <i data-lucide="clock"></i>
+              <span id="system-time">00:00:00</span>
+              <span class="reset-desc">(30분 단위 초기화)</span>
+            </div>
+          </div>
+
+          <!-- Lounge Cards Grid -->
+          <div class="lounge-grid" id="lounge-list-container">
+            <!-- Dynamically rendered via JS -->
+          </div>
+        </div>
+
+        <!-- Tab 2: My Profile -->
+        <div id="tab-profile" class="tab-pane">
+          <div class="profile-layout">
+            
+            <!-- Left Panel: User Info & Point Stats -->
+            <div class="profile-side-card">
+              <div class="avatar-area">
+                <div class="avatar">고</div>
+                <h3>고려대 학생 (<span id="profile-userid">abcd</span>)</h3>
+                <p class="profile-email">korea_univ@korea.ac.kr</p>
+              </div>
+              <div class="point-stats">
+                <div class="stat-label">보유 리워드 포인트</div>
+                <div class="stat-value"><span id="profile-points">0</span> <span class="pt-unit">PT</span></div>
+                <p class="stat-desc">혼잡도를 제보할 때마다 1 PT가 충전됩니다!</p>
+              </div>
+            </div>
+
+            <!-- Right Panel: Tabs for Profile Options -->
+            <div class="profile-main-content">
+              <div class="profile-tabs">
+                <button class="profile-tab-btn active" data-subtab="subtab-favorite">즐겨찾기 공간</button>
+                <button class="profile-tab-btn" data-subtab="subtab-alerts">알림 설정</button>
+                <button class="profile-tab-btn" data-subtab="subtab-shop">포인트 상점</button>
+                <button class="profile-tab-btn" data-subtab="subtab-coupons">쿠폰 보관함</button>
+              </div>
+
+              <div class="profile-subtab-content">
+                <!-- Subtab: Favorites -->
+                <div id="subtab-favorite" class="subtab-pane active">
+                  <div class="subtab-header">
+                    <h4>⭐ 즐겨찾기 라운지 목록</h4>
+                    <p>자주 가는 라운지를 즐겨찾기 해두고 혼잡도를 빠르게 확인하세요.</p>
+                  </div>
+                  <div class="fav-lounge-list" id="fav-list-container">
+                    <!-- Dynamic -->
+                  </div>
+                </div>
+
+                <!-- Subtab: Alerts -->
+                <div id="subtab-alerts" class="subtab-pane">
+                  <div class="subtab-header">
+                    <h4>🔔 등록된 혼잡도 알림 목록</h4>
+                    <p>설정한 공간의 자리가 생기면(혼잡도 1단계 이상 하락 시) 즉시 토스트 알림이 발송됩니다.</p>
+                  </div>
+                  <div class="alert-settings-list" id="alert-list-container">
+                    <!-- Dynamic -->
+                  </div>
+                </div>
+
+                <!-- Subtab: Shop -->
+                <div id="subtab-shop" class="subtab-pane">
+                  <div class="subtab-header">
+                    <h4>🏪 포인트 교환 상점</h4>
+                    <p>라운지 제보로 차곡차곡 모은 포인트로 유용한 모바일 쿠폰을 교환해 보세요.</p>
+                  </div>
+                  <div class="shop-grid">
+                    <!-- 기프티콘 아이템 1 -->
+                    <div class="shop-card">
+                      <div class="shop-img-placeholder cup-coffee">☕</div>
+                      <div class="shop-info">
+                        <span class="shop-brand">참살이길 커피공방</span>
+                        <h5 class="shop-name">아이스 아메리카노 EX</h5>
+                        <div class="shop-price">3 PT</div>
+                        <button class="btn btn-sm btn-primary btn-buy" data-item="coffee" data-cost="3">교환하기</button>
+                      </div>
+                    </div>
+                    <!-- 기프티콘 아이템 2 -->
+                    <div class="shop-card">
+                      <div class="shop-img-placeholder bread-ku">🐯</div>
+                      <div class="shop-info">
+                        <span class="shop-brand">고대빵 본점</span>
+                        <h5 class="shop-name">입실렌티 크림 단팥빵</h5>
+                        <div class="shop-price">5 PT</div>
+                        <button class="btn btn-sm btn-primary btn-buy" data-item="bread" data-cost="5">교환하기</button>
+                      </div>
+                    </div>
+
+                    <!-- 기프티콘 아이템 4 -->
+                    <div class="shop-card">
+                      <div class="shop-img-placeholder meal-hak">🍱</div>
+                      <div class="shop-info">
+                        <span class="shop-brand">학생회관 식당</span>
+                        <h5 class="shop-name">학식 1회 이용권 (식권)</h5>
+                        <div class="shop-price">4 PT</div>
+                        <button class="btn btn-sm btn-primary btn-buy" data-item="hakshik" data-cost="4">교환하기</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Subtab: Coupons -->
+                <div id="subtab-coupons" class="subtab-pane">
+                  <div class="subtab-header">
+                    <h4>🎟️ 내 쿠폰 보관함</h4>
+                    <p>포인트 상점에서 교환한 기프티콘을 보관하고 실제 매장에서 사용할 수 있도록 보여줍니다.</p>
+                  </div>
+                  <div class="coupon-list" id="coupon-list-container">
+                    <!-- Dynamic -->
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </section>
+
+    <!-- ================= LOUNGE DETAIL & REPORT MODAL ================= -->
+    <div id="lounge-modal" class="modal-overlay hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="modal-lounge-name">라운지 상세 정보</h3>
+          <button id="modal-close-btn" class="btn-close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <!-- Lounge Info -->
+          <div class="modal-section">
+            <span class="modal-label">공간 특징</span>
+            <p id="modal-lounge-features" class="lounge-detail-desc"></p>
+          </div>
+          
+          <!-- Current Congestion View -->
+          <div class="modal-section-grid">
+            <div class="modal-half-section">
+              <span class="modal-label">현재 혼잡도</span>
+              <div id="modal-current-badge" class="badge-display">보통</div>
+            </div>
+            <div class="modal-half-section">
+              <span class="modal-label">이전 타임 혼잡도 (30분 전)</span>
+              <div id="modal-prev-badge" class="badge-display">여유</div>
+            </div>
+          </div>
+
+          <!-- Report Crowd System -->
+          <div class="modal-section report-box">
+            <div class="report-box-header">
+              <span class="modal-label"><i data-lucide="users" class="icon-sm"></i> 실시간 혼잡도 제보 (집단지성)</span>
+              <span class="report-limit-text">이번 타임 제보: <strong id="modal-report-count">0</strong> / 10 명</span>
+            </div>
+            <p class="report-box-desc">실시간 상태를 제보해 학우들의 헛걸음을 줄여주세요! (+1 PT 획득)</p>
+            
+            <div class="report-buttons-grid">
+              <button class="btn-report btn-lvl-1" data-level="여유">
+                <span class="lvl-emoji">🟢</span>
+                <span class="lvl-txt">여유</span>
+              </button>
+              <button class="btn-report btn-lvl-2" data-level="보통">
+                <span class="lvl-emoji">🟡</span>
+                <span class="lvl-txt">보통</span>
+              </button>
+              <button class="btn-report btn-lvl-3" data-level="혼잡">
+                <span class="lvl-emoji">🟠</span>
+                <span class="lvl-txt">혼잡</span>
+              </button>
+              <button class="btn-report btn-lvl-4" data-level="만석">
+                <span class="lvl-emoji">🔴</span>
+                <span class="lvl-txt">만석</span>
+              </button>
+            </div>
+            <div id="report-message" class="report-warning-msg hidden">이번 타임 제보가 마감되었습니다.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= GIFTICON DETAIL POPUP ================= -->
+    <div id="coupon-modal" class="modal-overlay hidden">
+      <div class="coupon-popup-card">
+        <div class="coupon-popup-header">
+          <span>Mobile Gifticon</span>
+          <button id="coupon-modal-close" class="btn-close">&times;</button>
+        </div>
+        <div class="coupon-popup-body">
+          <div class="korea-univ-watermark">KOREA UNIVERSITY</div>
+          <div class="coupon-brand" id="coupon-display-brand">참살이길 커피공방</div>
+          <div class="coupon-name" id="coupon-display-name">아이스 아메리카노 EX</div>
+          
+          <div class="barcode-container">
+            <!-- Simulated Barcode Lines -->
+            <div class="barcode-lines">
+              <span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="barcode-number" id="coupon-display-code">1234 - 5678 - 9012</div>
+          </div>
+          
+          <div class="coupon-meta-info">
+            <div class="meta-row">
+              <span class="meta-lbl">유효기간</span>
+              <span class="meta-val">구매일로부터 90일 (교내 매장 전용)</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-lbl">사용대상</span>
+              <span class="meta-val">고려대학교 재학생 전용</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-lbl">상태</span>
+              <span class="meta-val highlight-green">사용가능</span>
+            </div>
+          </div>
+        </div>
+        <div class="coupon-popup-footer">
+          <p>⚠️ 본 쿠폰은 LoungeFinder 리워드용 시뮬레이션 기프티콘입니다.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Main JavaScript File -->
+  <script src="app.js"></script>
+</body>
+</html>
